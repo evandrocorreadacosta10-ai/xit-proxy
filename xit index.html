@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>XIT PROXY iOS</title>
+    <style>
+        :root {
+            --ios-blue: #007AFF;
+            --ios-green: #34C759;
+            --ios-bg: rgba(28, 28, 30, 0.85);
+            --danger: #FF3B30;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #000 url('https://wallpaperaccess.com/full/1556011.jpg') center/cover;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Efeito Glassmorphism iOS */
+        #menu-container {
+            width: 320px;
+            background: var(--ios-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 0.5px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 0.5px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        header h1 {
+            font-size: 18px;
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .close-btn {
+            background: #3a3a3c;
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            cursor: pointer;
+        }
+
+        .section-label {
+            font-size: 11px;
+            color: #8e8e93;
+            text-transform: uppercase;
+            margin: 15px 0 8px 5px;
+        }
+
+        /* Botões de Opção */
+        .option-row {
+            background: rgba(255,255,255,0.05);
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 22px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #39393d;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        input:checked + .slider { background-color: var(--ios-green); }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        /* Botão Injetar Principal */
+        #main-action {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: var(--ios-blue);
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #main-action.loading { background: #555; opacity: 0.7; }
+        #main-action.success { background: var(--ios-green); }
+
+        /* Status Discreto */
+        .status-bar {
+            text-align: center;
+            font-size: 10px;
+            color: #34C759;
+            margin-top: 10px;
+            height: 12px;
+        }
+
+        .hidden { display: none; }
+
+        #reopen {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--ios-bg);
+            padding: 10px;
+            border-radius: 10px;
+            border: 0.5px solid rgba(255,255,255,0.2);
+            color: white;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+
+    <button id="reopen" class="hidden" onclick="toggleMenu()">ABRIR XIT</button>
+
+    <div id="menu-container">
+        <header>
+            <h1>XIT PROXY iOS</h1>
+            <button class="close-btn" onclick="toggleMenu()">×</button>
+        </header>
+
+        <div class="section-label">Proteção Ativa</div>
+        <div class="option-row">
+            <span>Anti-Ban Ultra</span>
+            <label class="switch"><input type="checkbox" onchange="resetBtn()"><span class="slider"></span></label>
+        </div>
+        <div class="option-row">
+            <span>Anti-Blacklist</span>
+            <label class="switch"><input type="checkbox" checked onchange="resetBtn()"><span class="slider"></span></label>
+        </div>
+
+        <div class="section-label">Bypass Proxy</div>
+        <div class="option-row">
+            <span>Ocultar Histórico</span>
+            <label class="switch"><input type="checkbox" checked onchange="resetBtn()"><span class="slider"></span></label>
+        </div>
+        <div class="option-row">
+            <span>Limpar Logs de Login</span>
+            <label class="switch"><input type="checkbox" checked onchange="resetBtn()"><span class="slider"></span></label>
+        </div>
+
+        <div class="status-bar" id="status">SISTEMA PROTEGIDO</div>
+
+        <button id="main-action" onclick="runInjection()">ATIVAR PROXY</button>
+    </div>
+
+    <script>
+        const btn = document.getElementById('main-action');
+        const status = document.getElementById('status');
+        const menu = document.getElementById('menu-container');
+        const reopen = document.getElementById('reopen');
+
+        function toggleMenu() {
+            menu.classList.toggle('hidden');
+            reopen.classList.toggle('hidden');
+        }
+
+        function resetBtn() {
+            btn.innerText = "ATIVAR PROXY";
+            btn.className = "";
+            status.innerText = "CONFIGURAÇÃO ALTERADA";
+            status.style.color = "#FFD60A";
+        }
+
+        function runInjection() {
+            btn.disabled = true;
+            btn.classList.add('loading');
+            btn.innerText = "INJETANDO CÓDIGOS...";
+            status.innerText = "IGNORANDO HISTÓRICO...";
+
+            setTimeout(() => {
+                btn.classList.remove('loading');
+                btn.classList.add('success');
+                btn.innerText = "CÓDIGOS INJETADOS!";
+                status.innerText = "PROXY ATIVO - CONEXÃO SEGURA";
+                status.style.color = "#34C759";
+                btn.disabled = false;
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
